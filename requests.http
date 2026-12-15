@@ -1,0 +1,120 @@
+@base = http://127.0.0.1:8080
+@a = {{loginA.response.body.$.token}}
+@b = {{loginB.response.body.$.token}}
+@aria = {{loginA.response.body.$.playerId}}
+@bram = {{loginB.response.body.$.playerId}}
+@lobby = {{room.response.body.$.id}}
+
+### 01 • J1 • 201
+POST {{base}}/players
+Content-Type: application/json
+
+{"pseudonym":"Aria","email":"aria@mail.com","password":"dragon-2026"}
+
+### 02 • J2 • 201
+# @name loginA
+POST {{base}}/sessions
+Content-Type: application/json
+
+{"email":"ARIA@mail.com","password":"dragon-2026"}
+
+### 03 • J3 • 200
+GET {{base}}/players/{{aria}}
+Authorization: Bearer {{a}}
+
+### 04 • H1 • 201 • Thorin commence avec 15 PV
+# @name thorin
+POST {{base}}/heroes
+Authorization: Bearer {{a}}
+Content-Type: application/json
+
+{
+  "name":"Thorin", "species":"DWARF", "heroClass":"WARRIOR",
+  "abilities":{"strength":15,"dexterity":12,"constitution":14,"intelligence":8,"wisdom":10,"charisma":10}
+}
+
+### 05 • H2 • 200
+GET {{base}}/heroes
+Authorization: Bearer {{a}}
+
+### 06 • L1 • 201
+# @name room
+POST {{base}}/lobbies
+Authorization: Bearer {{a}}
+
+### 07 • L2 • 200
+GET {{base}}/lobbies
+Authorization: Bearer {{a}}
+
+### 08 • J1 • 201
+POST {{base}}/players
+Content-Type: application/json
+
+{"pseudonym":"Bram","email":"bram@mail.com","password":"foret-2026"}
+
+### 09 • J2 • 201
+# @name loginB
+POST {{base}}/sessions
+Content-Type: application/json
+
+{"email":"bram@mail.com","password":"foret-2026"}
+
+### 10 • H1 • 201
+# @name eldrin
+POST {{base}}/heroes
+Authorization: Bearer {{b}}
+Content-Type: application/json
+
+{
+  "name":"Eldrin", "species":"ELF", "heroClass":"RANGER",
+  "abilities":{"strength":10,"dexterity":16,"constitution":12,"intelligence":9,"wisdom":13,"charisma":10}
+}
+
+### 11 • L3 • 201
+POST {{base}}/lobbies/{{lobby}}/players
+Authorization: Bearer {{b}}
+
+### 12 • L4 • 204 • corps vide
+DELETE {{base}}/lobbies/{{lobby}}/players/{{bram}}
+Authorization: Bearer {{b}}
+
+### 13 • L3 • 201 • Bram revient
+POST {{base}}/lobbies/{{lobby}}/players
+Authorization: Bearer {{b}}
+
+### 14 • L5 • 200
+PUT {{base}}/lobbies/{{lobby}}/players/{{aria}}/hero
+Authorization: Bearer {{a}}
+Content-Type: application/json
+
+{"heroId":"{{thorin.response.body.$.id}}"}
+
+### 15 • L6 • 409 PLAYERS_NOT_READY attendu
+POST {{base}}/lobbies/{{lobby}}/game
+Authorization: Bearer {{a}}
+
+### 16 • L5 • 200
+PUT {{base}}/lobbies/{{lobby}}/players/{{bram}}/hero
+Authorization: Bearer {{b}}
+Content-Type: application/json
+
+{"heroId":"{{eldrin.response.body.$.id}}"}
+
+### 17 • L2 • 200 • les deux héros sont visibles
+GET {{base}}/lobbies/{{lobby}}
+Authorization: Bearer {{a}}
+
+### 18 • L6 • 201 • groupe de deux héros
+POST {{base}}/lobbies/{{lobby}}/game
+Authorization: Bearer {{a}}
+
+### 19 • L6 • 409 GAME_ALREADY_STARTED attendu
+POST {{base}}/lobbies/{{lobby}}/game
+Authorization: Bearer {{a}}
+
+### 20 • J3 • 403 FORBIDDEN attendu
+GET {{base}}/players/{{aria}}
+Authorization: Bearer {{b}}
+
+### 21 • H2 • 401 NOT_AUTHENTICATED attendu
+GET {{base}}/heroes
