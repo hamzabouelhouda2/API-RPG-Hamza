@@ -33,3 +33,6 @@ Pour tester les requêtes manuellement, ouvrir le fichier `requests.http` et ex�
 ## Stockage
 
 Les données sont stockées en mémoire et sont supprimées à l'arrêt du serveur.
+## Arrêter le serveur
+
+Appuyer sur Entrée dans le terminal pour arrêter le serveur.
